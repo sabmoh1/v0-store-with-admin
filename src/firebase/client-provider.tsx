@@ -1,11 +1,20 @@
 'use client';
+import React, { useMemo } from 'react';
 import {FirebaseProvider, initializeFirebase} from '@/firebase';
-
-const {firebaseApp, auth, firestore} = initializeFirebase();
+import type { FirebaseContextValue } from '@/firebase/provider';
 
 export function FirebaseClientProvider({children}: {children: React.ReactNode}) {
+  const firebaseContextValue = useMemo<FirebaseContextValue>(() => {
+    try {
+      return initializeFirebase();
+    } catch (e) {
+      console.error(e);
+      return { firebaseApp: null, auth: null, firestore: null };
+    }
+  }, []);
+
   return (
-    <FirebaseProvider value={{firebaseApp, auth, firestore}}>
+    <FirebaseProvider value={firebaseContextValue}>
       {children}
     </FirebaseProvider>
   );

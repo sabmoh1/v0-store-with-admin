@@ -2,22 +2,15 @@
   "entities": {
     "UserProfile": {
       "title": "User Profile",
-      "description": "Represents a user's profile information, including their questionnaire answers.",
+      "description": "Represents a user's profile information.",
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
         "email": { "type": "string", "format": "email" },
         "name": { "type": "string" },
-        "contactUsername": { "type": "string" },
-        "siteReason": { "type": "string" },
-        "projectType": { "type": "string", "enum": ["personal", "company", "friends"] },
-        "hasPastEarnings": { "type": "boolean" },
-        "isGoalPositive": { "type": "boolean" },
-        "experience": { "type": "string" },
-        "discoverySource": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "email", "name", "contactUsername", "siteReason", "projectType", "hasPastEarnings", "isGoalPositive", "experience", "discoverySource", "createdAt"]
+      "required": ["uid", "email", "name", "createdAt"]
     }
   },
   "auth": {

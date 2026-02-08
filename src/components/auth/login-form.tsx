@@ -17,8 +17,9 @@ import { useI18n } from '@/lib/i18n';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { useFirebase } from '@/firebase';
 
 const formSchema = z.object({
   email: z.string().email(),
@@ -30,6 +31,7 @@ export function LoginForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { auth } = useFirebase();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,16 +42,23 @@ export function LoginForm() {
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: t('login_fail_title'),
+        description: 'Firebase is not configured.',
+      });
+      return;
+    }
     setIsLoading(true);
-    const auth = getAuth();
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({ title: 'Login successful' });
+      toast({ title: t('login_success_title') });
       router.push('/market');
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Login failed',
+        title: t('login_fail_title'),
         description: error.message,
       });
     } finally {

@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-2xl border-border/60">
+      <Card className="w-full max-w-md border-border/60">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-headline tracking-wider">
             {t('register_title')}
