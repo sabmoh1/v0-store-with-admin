@@ -1,74 +1,84 @@
 'use client';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged, signOut, User as FirebaseAuthUser } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { useFirebase } from '@/firebase';
 
-// Custom user profile stored in Firestore
-interface UserProfile {
-  id: string; // The custom ID
+export interface User {
+  id: string;
 }
-
-// The user object available in the app, merged from Auth and Firestore
-export interface User extends FirebaseAuthUser, UserProfile {}
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  logout: () => Promise<void>;
+  register: (id: string, password: string) => boolean;
+  login: (id: string, password: string) => boolean;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const LOCAL_STORAGE_KEY = 'user_account';
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { auth, firestore } = useFirebase();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    if (!auth || !firestore) {
-      // Firebase might not be initialized yet
-      setLoading(false);
-      return;
-    }
-
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        // User is signed in, fetch their profile from Firestore
-        const userDocRef = doc(firestore, 'users', firebaseUser.uid);
-        const userDoc = await getDoc(userDocRef);
-
-        if (userDoc.exists()) {
-          const userProfile = userDoc.data() as UserProfile;
-          // Combine Firebase auth user and Firestore profile
-          setUser({ ...firebaseUser, ...userProfile });
-        } else {
-          // This case can happen if Firestore doc creation fails after auth creation.
-          // To be safe, we sign the user out.
-          await signOut(auth);
-          setUser(null);
-        }
-      } else {
-        // User is signed out.
-        setUser(null);
+    try {
+      const storedUser = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (storedUser) {
+        const userData = JSON.parse(storedUser);
+        setUser({ id: userData.id });
       }
-      setLoading(false);
-    });
+    } catch (error) {
+      console.error("Failed to parse user from local storage", error);
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } finally {
+        setLoading(false);
+    }
+  }, []);
 
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, [auth, firestore]);
-
-  const logout = async () => {
-    if (auth) {
-      await signOut(auth);
-      router.push('/login');
+  const register = (id: string, password: string): boolean => {
+     try {
+      // For this simple system, registering overwrites any existing "account".
+      const newUser = { id, password }; 
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newUser));
+      setUser({ id });
+      return true;
+    } catch (error) {
+      console.error("Failed to register user in local storage", error);
+      return false;
     }
   };
 
-  const value = { user, loading, logout };
+  const login = (id: string, password: string): boolean => {
+    try {
+        const storedUser = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            if (userData.id === id && userData.password === password) {
+                setUser({ id: userData.id });
+                return true;
+            }
+        }
+        return false;
+    } catch(error) {
+        console.error("Login failed", error);
+        return false;
+    }
+  };
+
+  const logout = () => {
+    try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        setUser(null);
+        router.push('/login');
+    } catch (error) {
+        console.error("Logout failed", error);
+    }
+  };
+
+  const value = { user, loading, register, login, logout };
 
   return (
     <AuthContext.Provider value={value}>
