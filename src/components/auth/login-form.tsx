@@ -62,7 +62,7 @@ export function LoginForm() {
       toast({ title: t('login_success_title') });
       router.push('/market');
     } catch (error: any) {
-      let errorMessage = 'An unknown error occurred.';
+      let errorMessage = error.message || 'An unknown error occurred.';
        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
         errorMessage = 'Invalid ID or password.';
       }

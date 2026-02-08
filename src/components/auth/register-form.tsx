@@ -101,7 +101,7 @@ export function RegisterForm() {
       toast({ title: t('create_account_success') });
       router.push('/market');
     } catch (error: any) {
-      let errorMessage = 'An unknown error occurred.';
+      let errorMessage = error.message || 'An unknown error occurred.';
       if (error.code === 'auth/email-already-in-use') {
           errorMessage = 'This ID is already taken. Please choose another one.';
       } else if (error.code === 'auth/weak-password') {
