@@ -22,8 +22,8 @@ import { useRouter } from 'next/navigation';
 import { useFirebase } from '@/firebase';
 
 const formSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  id: z.string().min(1, 'ID is required.'),
+  password: z.string().min(1, 'Password is required.'),
 });
 
 export function LoginForm() {
@@ -36,7 +36,7 @@ export function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
+      id: '',
       password: '',
     },
   });
@@ -52,7 +52,8 @@ export function LoginForm() {
     }
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const email = `${values.id}@b16vip-e582d.firebaseapp.com`;
+      await signInWithEmailAndPassword(auth, email, values.password);
       toast({ title: t('login_success_title') });
       router.push('/market');
     } catch (error: any) {
@@ -71,12 +72,12 @@ export function LoginForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
-          name="email"
+          name="id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t('email')}</FormLabel>
+              <FormLabel>{t('user_id')}</FormLabel>
               <FormControl>
-                <Input placeholder="user@email.com" {...field} />
+                <Input placeholder="your-id" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -20,7 +20,7 @@ export default function LoginPage() {
           <CardTitle className="text-2xl font-headline tracking-wider">
             {t('login_title')}
           </CardTitle>
-          <CardDescription>{t('login_subtitle')}</CardDescription>
+          <CardDescription>{t('login_subtitle_id')}</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />
