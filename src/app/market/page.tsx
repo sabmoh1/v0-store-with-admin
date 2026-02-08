@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Product } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { PaymentModal } from '@/components/payment-modal';
-import { useUser } from '@/firebase';
+import { useUser } from '@/auth/provider';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 

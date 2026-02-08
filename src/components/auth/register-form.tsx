@@ -18,10 +18,9 @@ import { useI18n } from '@/lib/i18n';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { useFirebase } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { useUser } from '@/auth/provider';
+import { registerUser } from '@/auth/actions';
 
 const formSchemaStep1 = z.object({
   id: z.string().min(3, { message: 'ID must be at least 3 characters.' }),
@@ -44,7 +43,7 @@ export function RegisterForm() {
   const [step, setStep] = useState(1);
   const [registrationData, setRegistrationData] = useState<z.infer<typeof formSchemaStep1> | null>(null);
   const router = useRouter();
-  const { auth, firestore } = useFirebase();
+  const { login } = useUser();
 
   const formStep1 = useForm<z.infer<typeof formSchemaStep1>>({
     resolver: zodResolver(formSchemaStep1),
@@ -59,7 +58,7 @@ export function RegisterForm() {
   };
   
   const finalSubmit = async () => {
-    if (!registrationData || !auth || !firestore) {
+    if (!registrationData) {
       toast({
         variant: 'destructive',
         title: t('register_fail_title'),
@@ -70,32 +69,21 @@ export function RegisterForm() {
 
     setIsLoading(true);
 
-    const email = `${registrationData.id}@b16vip-e582d.firebaseapp.com`;
-
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, registrationData.password);
-      const user = userCredential.user;
-
-      await updateProfile(user, { displayName: registrationData.id });
-
-      await setDoc(doc(firestore, 'users', user.uid), {
-        uid: user.uid,
+      const newUser = await registerUser({
         id: registrationData.id,
-        email: email,
-        createdAt: new Date().toISOString(),
+        password: registrationData.password,
       });
+
+      login(newUser);
 
       toast({ title: t('create_account_success') });
       router.push('/market');
     } catch (error: any) {
-        let errorMessage = error.message;
-        if (error.code === 'auth/email-already-in-use') {
-            errorMessage = 'This ID is already taken. Please choose another one.';
-        }
       toast({
         variant: 'destructive',
         title: t('register_fail_title'),
-        description: errorMessage,
+        description: error.message,
       });
     } finally {
       setIsLoading(false);

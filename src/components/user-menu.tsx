@@ -11,24 +11,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useUser } from '@/firebase';
+import { useUser } from '@/auth/provider';
 import { useI18n } from '@/lib/i18n';
 import Link from 'next/link';
-import { getAuth, signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 export function UserMenu() {
-  const { user } = useUser();
+  const { user, logout } = useUser();
   const { t } = useI18n();
-  const router = useRouter();
   const { toast } = useToast();
 
   const handleLogout = async () => {
-    const auth = getAuth();
-    await signOut(auth);
+    logout();
     toast({ title: 'Logged out' });
-    router.push('/login');
   };
 
   if (!user) {
@@ -53,7 +48,7 @@ export function UserMenu() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.displayName}</p>
+            <p className="text-sm font-medium leading-none">{user.id}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {t('account')}
             </p>
