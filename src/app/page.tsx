@@ -27,14 +27,14 @@ export default function Home() {
         <main className="flex-1 px-4 py-8 md:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="text-center mb-12">
-              <h1 className="text-4xl md:text-6xl font-bold font-headline neon-text tracking-wider">
+              <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-wider">
                 {t('welcome')}
               </h1>
               <p className="mt-4 text-lg text-muted-foreground">{t('subtitle')}</p>
             </div>
 
             <Tabs defaultValue="all" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-8">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-8">
                 <TabsTrigger value="all">{t('category_all')}</TabsTrigger>
                 {categories.map((category) => (
                   <TabsTrigger key={category} value={category}>

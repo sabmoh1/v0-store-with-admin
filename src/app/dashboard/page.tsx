@@ -18,7 +18,7 @@ export default function DashboardPage() {
       <main className="flex-1 bg-background px-4 py-8 md:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl space-y-8">
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold font-headline tracking-tight neon-text">{t('Your Dashboard')}</h1>
+            <h1 className="text-3xl font-bold font-headline tracking-tight">{t('Your Dashboard')}</h1>
             <p className="text-muted-foreground">
               {t('View your purchase history and manage your account.')}
             </p>

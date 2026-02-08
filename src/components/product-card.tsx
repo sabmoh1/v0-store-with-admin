@@ -13,13 +13,11 @@ type ProductCardProps = {
 
 export function ProductCard({ product, onPurchase }: ProductCardProps) {
   const { lang, t } = useI18n();
-  const { Icon } = product;
 
   return (
     <Card className="flex flex-col overflow-hidden border-border/60 bg-card/80 transition-all hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10">
       <CardHeader className="items-center text-center">
-        <Icon />
-        <CardTitle className="font-headline text-lg">{product.name[lang]}</CardTitle>
+        <CardTitle className="font-headline text-lg pt-4">{product.name[lang]}</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 text-center text-sm text-muted-foreground">
         {product.description[lang]}

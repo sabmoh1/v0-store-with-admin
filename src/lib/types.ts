@@ -11,8 +11,7 @@ export type Product = {
     ru: string;
   };
   price: number;
-  category: 'control-panel' | 'apple-bot' | 'game-bot';
-  Icon: React.FC<React.SVGProps<SVGSVGElement>>;
+  category: 'control-panel' | 'apple-bot' | 'game-bot' | 'exploits';
 };
 
 export type PaymentMethod = {

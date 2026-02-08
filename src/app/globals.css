@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: monospace;
 }
 
 @layer base {
@@ -31,25 +31,25 @@ body {
   }
 
   .dark {
-    --background: 0 0% 5%;
-    --foreground: 210 40% 98%;
-    --card: 291 38% 10%;
-    --card-foreground: 210 40% 98%;
-    --popover: 291 38% 10%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 300 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 300 100% 15%;
+    --background: 0 0% 2%;
+    --foreground: 0 0% 80%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 80%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 80%;
+    --primary: 0 100% 50%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 300 100% 15%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 300 100% 60%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 50%;
+    --accent: 0 80% 55%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
-    --border: 291 38% 20%;
-    --input: 291 38% 15%;
-    --ring: 300 100% 60%;
+    --border: 0 100% 20%;
+    --input: 0 0% 10%;
+    --ring: 0 80% 55%;
   }
 }
 
@@ -59,17 +59,5 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-  }
-}
-
-@layer utilities {
-  .neon-text {
-    text-shadow:
-      0 0 5px hsl(var(--primary)),
-      0 0 10px hsl(var(--primary)),
-      0 0 20px hsl(var(--primary));
-  }
-  .icon-glow {
-    filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.8));
   }
 }
