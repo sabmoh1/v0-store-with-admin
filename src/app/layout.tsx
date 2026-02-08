@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { I18nProvider } from '@/lib/i18n';
-import { UserProvider } from '@/context/user-context';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Market',
@@ -20,10 +20,10 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <I18nProvider>
-          <UserProvider>
+          <FirebaseClientProvider>
             {children}
             <Toaster />
-          </UserProvider>
+          </FirebaseClientProvider>
         </I18nProvider>
       </body>
     </html>

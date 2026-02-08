@@ -11,7 +11,7 @@ export type Product = {
     ru: string;
   };
   price: number;
-  category: 'control-panel' | 'apple-bot' | 'game-bot' | 'exploits';
+  category: 'control-panel' | 'apple-bot' | 'game-bot' | 'exploits' | 'info';
 };
 
 export type PaymentMethod = {

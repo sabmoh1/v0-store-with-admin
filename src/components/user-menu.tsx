@@ -11,24 +11,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useUser } from '@/context/user-context';
+import { useUser } from '@/firebase';
 import { useI18n } from '@/lib/i18n';
 import Link from 'next/link';
+import { getAuth, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export function UserMenu() {
-  const { user, login, logout } = useUser();
+  const { user } = useUser();
   const { t } = useI18n();
+  const router = useRouter();
+  const { toast } = useToast();
 
-  // Simulate login
-  const handleLogin = () => {
-    login('ShadowUser');
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    toast({ title: 'Logged out' });
+    router.push('/login');
   };
 
-  if (!user.loggedIn) {
+  if (!user) {
     return (
-      <Button onClick={handleLogin}>
-        <LogIn className="mr-2 h-4 w-4" />
-        {t('login')}
+      <Button asChild>
+        <Link href="/login">
+            <LogIn className="mr-2 h-4 w-4" />
+            {t('login')}
+        </Link>
       </Button>
     );
   }
@@ -44,7 +53,7 @@ export function UserMenu() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName || user.email}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {t('account')}
             </p>
@@ -60,7 +69,7 @@ export function UserMenu() {
           </Link>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={logout}>
+        <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>{t('logout')}</span>
         </DropdownMenuItem>

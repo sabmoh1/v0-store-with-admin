@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import type { Product } from '@/lib/types';
@@ -19,7 +19,7 @@ export function ProductCard({ product, onPurchase }: ProductCardProps) {
       <CardHeader className="items-center text-center">
         <CardTitle className="font-headline text-lg pt-4">{product.name[lang]}</CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 text-center text-sm text-muted-foreground">
+       <CardContent className="flex-1 text-center text-sm text-muted-foreground">
         {product.description[lang]}
       </CardContent>
       <CardFooter className="flex-col items-stretch gap-4 p-4">

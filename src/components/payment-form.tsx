@@ -25,9 +25,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { useI18n } from '@/lib/i18n';
 import type { Product, PaymentMethod } from '@/lib/types';
 import { handlePaymentVerification } from '@/lib/actions';
-import { Loader2, Copy, Check, AlertTriangle, Info, Bot } from 'lucide-react';
+import { Loader2, Copy, Check, Bot } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser } from '@/context/user-context';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 interface PaymentFormProps {
@@ -52,7 +51,6 @@ const formSchema = z.object({
 export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormProps) {
   const { t } = useI18n();
   const { toast } = useToast();
-  const { addPurchase } = useUser();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationResult, setVerificationResult] = useState<any>(null);
@@ -99,7 +97,7 @@ export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormP
                 title: t('payment_verified_success_title'),
                 description: t('payment_verified_success_desc'),
             });
-            addPurchase(product);
+            // Here you would typically save the purchase to the database
             setTimeout(onSuccess, 1000);
         } else {
              toast({
@@ -150,7 +148,6 @@ export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormP
             <Card className="bg-secondary">
               <CardHeader>
                 <CardTitle className="text-base">{selectedMethod.name}</CardTitle>
-                <CardDescription>{t('contact_telegram')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center space-x-2 rounded-md bg-background p-3">
