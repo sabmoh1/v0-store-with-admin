@@ -19,8 +19,10 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/auth/provider';
-import { registerUser } from '@/auth/actions';
+import { useFirebase } from '@/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+
 
 const formSchemaStep1 = z.object({
   id: z.string().min(3, { message: 'ID must be at least 3 characters.' }),
@@ -43,7 +45,7 @@ export function RegisterForm() {
   const [step, setStep] = useState(1);
   const [registrationData, setRegistrationData] = useState<z.infer<typeof formSchemaStep1> | null>(null);
   const router = useRouter();
-  const { login } = useUser();
+  const { auth, firestore } = useFirebase();
 
   const formStep1 = useForm<z.infer<typeof formSchemaStep1>>({
     resolver: zodResolver(formSchemaStep1),
@@ -66,24 +68,49 @@ export function RegisterForm() {
       });
       return;
     }
-
-    setIsLoading(true);
-
-    try {
-      const newUser = await registerUser({
-        id: registrationData.id,
-        password: registrationData.password,
-      });
-
-      login(newUser);
-
-      toast({ title: t('create_account_success') });
-      router.push('/market');
-    } catch (error: any) {
+    
+    if (!auth || !firestore) {
       toast({
         variant: 'destructive',
         title: t('register_fail_title'),
-        description: error.message,
+        description: 'Auth service not available.',
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    const email = `${registrationData.id}@b16vip-e582d.firebaseapp.com`;
+    const password = registrationData.password;
+
+    try {
+      // Step 1: Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
+
+      // Step 2: Create user profile document in Firestore
+      await setDoc(doc(firestore, 'users', firebaseUser.uid), {
+        uid: firebaseUser.uid,
+        id: registrationData.id, // The custom ID
+        email: firebaseUser.email, // The "fake" email
+        createdAt: serverTimestamp(),
+      });
+
+      // onAuthStateChanged in AuthProvider will handle the global state.
+      // We can redirect the user immediately.
+      toast({ title: t('create_account_success') });
+      router.push('/market');
+    } catch (error: any) {
+      let errorMessage = 'An unknown error occurred.';
+      if (error.code === 'auth/email-already-in-use') {
+          errorMessage = 'This ID is already taken. Please choose another one.';
+      } else if (error.code === 'auth/weak-password') {
+          errorMessage = 'Password is too weak. It must be at least 6 characters.'
+      }
+      toast({
+        variant: 'destructive',
+        title: t('register_fail_title'),
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);

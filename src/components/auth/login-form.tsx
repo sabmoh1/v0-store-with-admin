@@ -18,8 +18,8 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/auth/provider';
-import { loginUser } from '@/auth/actions';
+import { useFirebase } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   id: z.string().min(1, 'ID is required.'),
@@ -31,7 +31,7 @@ export function LoginForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { login } = useUser();
+  const { auth } = useFirebase();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,16 +43,33 @@ export function LoginForm() {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    try {
-      const user = await loginUser(values);
-      login(user);
-      toast({ title: t('login_success_title') });
-      router.push('/market');
-    } catch (error: any) {
+    if (!auth) {
       toast({
         variant: 'destructive',
         title: t('login_fail_title'),
-        description: error.message,
+        description: 'Auth service not available.',
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    // Use the ID to construct a fake email for Firebase authentication
+    const email = `${values.id}@b16vip-e582d.firebaseapp.com`;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, values.password);
+      // onAuthStateChanged in AuthProvider will handle the redirect and state update
+      toast({ title: t('login_success_title') });
+      router.push('/market');
+    } catch (error: any) {
+      let errorMessage = 'An unknown error occurred.';
+       if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        errorMessage = 'Invalid ID or password.';
+      }
+      toast({
+        variant: 'destructive',
+        title: t('login_fail_title'),
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);

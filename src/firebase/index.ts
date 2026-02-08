@@ -5,7 +5,6 @@ import {firebaseConfig} from './config';
 
 import {FirebaseProvider, useFirebase} from './provider';
 import {FirebaseClientProvider} from './client-provider';
-import {useUser} from './auth/use-user';
 
 function initializeFirebase(): {
   firebaseApp: FirebaseApp;
@@ -35,5 +34,4 @@ export {
   FirebaseProvider,
   useFirebase,
   FirebaseClientProvider,
-  useUser,
 };
