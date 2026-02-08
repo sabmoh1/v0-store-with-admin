@@ -39,11 +39,11 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle>{t('purchase_history')}</CardTitle>
-              <CardDescription>{user.email}</CardDescription>
+              <CardDescription>{t('View your purchase history and manage your account.')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                {t('View your purchase history and manage your account.')}
+              <div className="text-center py-12 text-muted-foreground">
+                <p>{t('no_purchases')}</p>
               </div>
             </CardContent>
           </Card>
