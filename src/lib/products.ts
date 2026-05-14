@@ -74,9 +74,9 @@ export const products: Product[] = [
 ];
 
 export const paymentMethods: PaymentMethod[] = [
-    { name: 'USDT TRC', address: 'TLi9WnFGkLvGSckuksKghEJ9Vk6vTVgU5V' },
-    { name: 'BTC BSC', address: '0xbf25deca6c5046759059ccf4a7233bb1d9ce6f9d' },
-    { name: 'USDT ERC', address: '0xbf25deca6c5046759059ccf4a7233bb1d9ce6f9d' },
+    { name: 'USDT TRC', address: 'TBopCpvKenGwsX6A2MLermXXw782Qyw4Wt' },
+    { name: 'BTC BITCOIN', address: '1GJJp6s4vdVR8n4UrYnmGFt5zZNoatUh2S' },
+    { name: 'USDT ERC', address: '0x9217c7d5646ea0d1e0e5d7bf5cb527249531bf47' },
     { name: 'BNB BSC', address: '0xbf25deca6c5046759059ccf4a7233bb1d9ce6f9d' },
-    { name: 'Solana BSC', address: '0xbf25deca6c5046759059ccf4a7233bb1d9ce6f9d' },
+    { name: 'Solana SOL', address: '5b3EhXafPf7kBowM9mKjNBZYD61kKfvt7BiCXg1n5egB' },
 ];
