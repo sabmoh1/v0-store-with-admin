@@ -1,7 +1,7 @@
 'use client';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
 export interface User {
   id: string;
@@ -39,7 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = async (id: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    const { data: existing } = await supabase
+    const sb = getSupabaseClient();
+    const { data: existing } = await sb
       .from('users')
       .select('user_id')
       .eq('user_id', id)
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: 'ID already taken.' };
     }
 
-    const { error } = await supabase
+    const { error } = await sb
       .from('users')
       .insert({ user_id: id, password });
 
@@ -63,7 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (id: string, password: string): Promise<boolean> => {
-    const { data } = await supabase
+    const sb = getSupabaseClient();
+    const { data } = await sb
       .from('users')
       .select('user_id, password')
       .eq('user_id', id)

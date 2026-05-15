@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase, type PurchaseRecord } from '@/lib/supabase';
+import { getSupabaseClient, type PurchaseRecord } from '@/lib/supabase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,7 +72,8 @@ export default function AdminPage() {
 
   const handleLogin = async () => {
     setLoginLoading(true);
-    const { data } = await supabase
+    const sb = getSupabaseClient();
+    const { data } = await sb
       .from('admin_credentials')
       .select('username')
       .eq('username', username)
@@ -96,7 +97,8 @@ export default function AdminPage() {
 
   const fetchPurchases = async () => {
     setLoading(true);
-    let query = supabase.from('purchases').select('*').order('created_at', { ascending: false });
+    const sb = getSupabaseClient();
+    let query = sb.from('purchases').select('*').order('created_at', { ascending: false });
     if (filterStatus !== 'all') {
       query = query.eq('status', filterStatus);
     }
@@ -104,7 +106,7 @@ export default function AdminPage() {
     const all = data || [];
     setPurchases(all);
 
-    const { data: allData } = await supabase.from('purchases').select('status');
+    const { data: allData } = await sb.from('purchases').select('status');
     const allPurchases = allData || [];
     setStats({
       total: allPurchases.length,
@@ -118,8 +120,9 @@ export default function AdminPage() {
   const handleReview = async (status: 'approved' | 'rejected') => {
     if (!selectedPurchase) return;
     setReviewLoading(true);
+    const sb = getSupabaseClient();
 
-    const { error } = await supabase
+    const { error } = await sb
       .from('purchases')
       .update({
         status,

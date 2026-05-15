@@ -3,12 +3,14 @@
 import { verifyPaymentDetails } from '@/ai/flows/verify-payment-details';
 import type { VerifyPaymentDetailsInput } from '@/ai/flows/verify-payment-details';
 import { z } from 'zod';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+function getSupabaseAdmin(): SupabaseClient {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
 
 const FormSchema = z.object({
   transactionId: z.string().min(1, 'Transaction ID is required.'),
@@ -64,7 +66,7 @@ export async function handlePaymentVerification(
     const result = await verifyPaymentDetails(verificationInput);
 
     // Save purchase to Supabase regardless of AI result
-    const { error: dbError } = await supabaseAdmin
+    const { error: dbError } = await getSupabaseAdmin()
       .from('purchases')
       .insert({
         user_id: userId,

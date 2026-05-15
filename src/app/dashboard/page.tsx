@@ -8,7 +8,7 @@ import { Footer } from '@/components/layout/footer';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2, Package, Clock, CheckCircle, XCircle } from 'lucide-react';
-import { supabase, type PurchaseRecord } from '@/lib/supabase';
+import { getSupabaseClient, type PurchaseRecord } from '@/lib/supabase';
 import { Badge } from '@/components/ui/badge';
 
 export default function DashboardPage() {
@@ -33,7 +33,8 @@ export default function DashboardPage() {
   const fetchPurchases = async () => {
     if (!user) return;
     setPurchasesLoading(true);
-    const { data } = await supabase
+    const sb = getSupabaseClient();
+    const { data } = await sb
       .from('purchases')
       .select('*')
       .eq('user_id', user.id)
