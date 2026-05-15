@@ -43,8 +43,7 @@ export function LoginForm() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
 
-    const success = login(values.id, values.password);
-    
+    const success = await login(values.id, values.password);
     setIsLoading(false);
 
     if (success) {

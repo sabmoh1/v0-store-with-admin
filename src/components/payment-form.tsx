@@ -25,6 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { useI18n } from '@/lib/i18n';
 import type { Product, PaymentMethod } from '@/lib/types';
 import { handlePaymentVerification } from '@/lib/actions';
+import { useUser } from '@/auth/provider';
 import { Loader2, Copy, Check, Bot } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
@@ -51,6 +52,7 @@ const formSchema = z.object({
 export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormProps) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { user } = useUser();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationResult, setVerificationResult] = useState<any>(null);
@@ -86,32 +88,27 @@ export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormP
     formData.append('paymentMethod', values.paymentMethod);
     formData.append('expectedPaymentAmount', product.price.toString());
     formData.append('paymentScreenshot', values.paymentScreenshot[0]);
+    formData.append('userId', user?.id || '');
+    formData.append('productId', product.id);
+    formData.append('productNameEn', product.name.en);
+    formData.append('productNameRu', product.name.ru);
 
     const result = await handlePaymentVerification(formData);
     setIsVerifying(false);
 
     if (result.success) {
-        setVerificationResult(result.data);
-        if (result.data.isAuthentic) {
-            toast({
-                title: t('payment_verified_success_title'),
-                description: t('payment_verified_success_desc'),
-            });
-            // Here you would typically save the purchase to the database
-            setTimeout(onSuccess, 1000);
-        } else {
-             toast({
-                variant: 'destructive',
-                title: t('payment_verified_fail_title'),
-                description: result.data.notes || t('payment_verified_fail_desc'),
-            });
-        }
+      setVerificationResult(result.data);
+      toast({
+        title: t('payment_verified_success_title'),
+        description: t('payment_verified_success_desc'),
+      });
+      setTimeout(onSuccess, 1500);
     } else {
-        toast({
-            variant: 'destructive',
-            title: t('payment_verified_fail_title'),
-            description: result.error || t('payment_verified_fail_desc'),
-        });
+      toast({
+        variant: 'destructive',
+        title: t('payment_verified_fail_title'),
+        description: result.error || t('payment_verified_fail_desc'),
+      });
     }
   };
 
@@ -201,13 +198,14 @@ export function PaymentForm({ product, paymentMethods, onSuccess }: PaymentFormP
         </form>
       </Form>
       {verificationResult && (
-        <Alert variant={verificationResult.isAuthentic ? "default" : "destructive"}>
-            <Bot className="h-4 w-4" />
-            <AlertTitle className="flex items-center gap-2">AI Verification Result</AlertTitle>
-            <AlertDescription className="space-y-2 mt-2">
-               <p><span className="font-semibold">{t('notes')}:</span> {verificationResult.notes}</p>
-               <p><span className="font-semibold">{t('confidence')}:</span> {Math.round(verificationResult.confidenceLevel * 100)}%</p>
-            </AlertDescription>
+        <Alert variant="default">
+          <Bot className="h-4 w-4" />
+          <AlertTitle className="flex items-center gap-2">AI Verification Result</AlertTitle>
+          <AlertDescription className="space-y-2 mt-2">
+            <p><span className="font-semibold">{t('notes')}:</span> {verificationResult.notes}</p>
+            <p><span className="font-semibold">{t('confidence')}:</span> {Math.round(verificationResult.confidenceLevel * 100)}%</p>
+            <p className="text-muted-foreground text-xs mt-1">Your purchase has been submitted and is pending admin review.</p>
+          </AlertDescription>
         </Alert>
       )}
     </div>

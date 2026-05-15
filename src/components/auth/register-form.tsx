@@ -68,19 +68,18 @@ export function RegisterForm() {
     }
     
     setIsLoading(true);
-
-    const success = register(registrationData.id, registrationData.password);
+    const result = await register(registrationData.id, registrationData.password);
     setIsLoading(false);
 
-    if (success) {
+    if (result.success) {
       toast({ title: t('create_account_success') });
       router.push('/market');
     } else {
-        toast({
-            variant: 'destructive',
-            title: t('register_fail_title'),
-            description: 'Could not save account to your device.',
-        });
+      toast({
+        variant: 'destructive',
+        title: t('register_fail_title'),
+        description: result.error || 'Could not create account.',
+      });
     }
   };
 

@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
 
 export interface User {
   id: string;
@@ -9,14 +10,14 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  register: (id: string, password: string) => boolean;
-  login: (id: string, password: string) => boolean;
+  register: (id: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (id: string, password: string) => Promise<boolean>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = 'user_account';
+const SESSION_KEY = 'shadow_market_session';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -25,57 +26,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const storedUser = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (storedUser) {
-        const userData = JSON.parse(storedUser);
-        setUser({ id: userData.id });
+      const stored = localStorage.getItem(SESSION_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setUser({ id: parsed.id });
       }
-    } catch (error) {
-      console.error("Failed to parse user from local storage", error);
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch {
+      localStorage.removeItem(SESSION_KEY);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   }, []);
 
-  const register = (id: string, password: string): boolean => {
-     try {
-      // For this simple system, registering overwrites any existing "account".
-      const newUser = { id, password }; 
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newUser));
-      setUser({ id });
-      return true;
-    } catch (error) {
-      console.error("Failed to register user in local storage", error);
-      return false;
+  const register = async (id: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    const { data: existing } = await supabase
+      .from('users')
+      .select('user_id')
+      .eq('user_id', id)
+      .maybeSingle();
+
+    if (existing) {
+      return { success: false, error: 'ID already taken.' };
     }
+
+    const { error } = await supabase
+      .from('users')
+      .insert({ user_id: id, password });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ id }));
+    setUser({ id });
+    return { success: true };
   };
 
-  const login = (id: string, password: string): boolean => {
-    try {
-        const storedUser = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (storedUser) {
-            const userData = JSON.parse(storedUser);
-            if (userData.id === id && userData.password === password) {
-                setUser({ id: userData.id });
-                return true;
-            }
-        }
-        return false;
-    } catch(error) {
-        console.error("Login failed", error);
-        return false;
+  const login = async (id: string, password: string): Promise<boolean> => {
+    const { data } = await supabase
+      .from('users')
+      .select('user_id, password')
+      .eq('user_id', id)
+      .eq('password', password)
+      .maybeSingle();
+
+    if (data) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: data.user_id }));
+      setUser({ id: data.user_id });
+      return true;
     }
+    return false;
   };
 
   const logout = () => {
-    try {
-        localStorage.removeItem(LOCAL_STORAGE_KEY);
-        setUser(null);
-        router.push('/login');
-    } catch (error) {
-        console.error("Logout failed", error);
-    }
+    localStorage.removeItem(SESSION_KEY);
+    setUser(null);
+    router.push('/login');
   };
 
   const value = { user, loading, register, login, logout };
